@@ -145,3 +145,29 @@ catch (OperationCanceledException) when (cts.IsCancellationRequested)
 Console.WriteLine($"Successfully processed: {processed}");
 
 public sealed record Result(string Parameter, string Response);
+
+static void RemoveIncompleteLastLine(string path)
+{
+    if (!File.Exists(path))
+        return;
+
+    using var stream = new FileStream(
+        path,
+        FileMode.Open,
+        FileAccess.ReadWrite,
+        FileShare.None);
+
+    for (long position = stream.Length - 1; position >= 0; position--)
+    {
+        stream.Position = position;
+
+        if (stream.ReadByte() == '\n')
+        {
+            stream.SetLength(position + 1);
+            return;
+        }
+    }
+
+    // No complete line found
+    stream.SetLength(0);
+}
